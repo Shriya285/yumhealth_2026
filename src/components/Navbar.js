@@ -1,81 +1,47 @@
 import React, { useEffect, useState } from "react";
 import { Navbar, Container, Nav } from "react-bootstrap";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import logo from "../assets/img/logo.svg";
-import Form from "react-bootstrap/Form";
-import Button from 'react-bootstrap/Button';
-import { Link } from "react-router-dom";
+
+const links = [
+  { to: "/recipes", label: "Recipes" },
+  { to: "/faqs", label: "FAQs" },
+  { to: "/About-us", label: "About" },
+  { to: "/login", label: "Log in" },
+];
 
 export const NavBar = () => {
-  const [activeLink, setActiveLink] = useState("home");
-  const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
+  const [expanded, setExpanded] = useState(false);
 
+  // The bar turns a shade lighter once you scroll, as it did originally
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => {
-      if (window.scrollY > 50) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
-    };
+    const onScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const onUpdateActiveLink = (value) => {
-    setActiveLink(value);
-  };
-
-
+  // Close the mobile menu whenever the page changes
+  useEffect(() => setExpanded(false), [pathname]);
 
   return (
-    <div>
-      <Navbar expand="lg" className={`${scrolled ? "scrolled" : ""} bg-dark`}>
-        <Container fluid>
-          <Navbar.Brand href="/">
-            <img src={logo} alt="Home" />
-          </Navbar.Brand>
-          <Navbar.Toggle aria-controls="navbarScroll" />
-          <Navbar.Collapse id="navbarScroll" className="justify-content-center">
-            <Nav
-              className="me-auto my-2 my-lg-0"
-              style={{ maxHeight: "100px" }}
-              navbarScroll
-            >
-
-              <Nav.Link
-                href="/recipes"
-                className={
-                  activeLink === "recipes"
-                    ? "active navbar-link"
-                    : "navbar-link"
-                }
-                onClick={() => onUpdateActiveLink("recipes")}
-              >
-                Recipes
-              </Nav.Link>
-              <Nav.Link
-                href="/faqs" className={activeLink === "faqs" ? "active navbar-link" : "navbar-link link"}>
-                  FAQs
-              </Nav.Link>
-              <Nav.Link
-                href="/login" className={activeLink === "login" ? "active navbar-link" : "navbar-link link"}>
-                  Login
-              </Nav.Link>
-            </Nav>
-            <Form className="d-flex">
-              <Form.Control
-                type="search"
-                placeholder="Search"
-                className="me-2 custom-nav-search"
-                aria-label="Search"
-              />
-              <Button variant="outline-secondary" className="custom-nav-search-button">
-                Search
-              </Button>
-            </Form>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
-    </div>
+    <Navbar expand="md" fixed="top" variant="dark" className={scrolled ? "site-nav scrolled" : "site-nav"}
+      expanded={expanded} onToggle={setExpanded}>
+      <Container>
+        <Navbar.Brand as={Link} to="/">
+          <img src={logo} alt="YumHealth home" />
+        </Navbar.Brand>
+        <Navbar.Toggle aria-controls="main-menu" />
+        <Navbar.Collapse id="main-menu" className="justify-content-end">
+          <Nav>
+            {/* NavLink adds the "active" class itself */}
+            {links.map(({ to, label }) => (
+              <Nav.Link key={to} as={NavLink} to={to}>{label}</Nav.Link>
+            ))}
+          </Nav>
+        </Navbar.Collapse>
+      </Container>
+    </Navbar>
   );
 };

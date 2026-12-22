@@ -1,0 +1,56 @@
+.faq-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 240px;
+  padding: 0 16px;
+  border-top: 14px solid var(--stripe);
+  background-color: rgba(24, 20, 14, 0.58);
+  background-blend-mode: multiply; /* darkens the photo so the text is readable */
+  background-size: cover;
+  background-position: center;
+  text-align: center;
+}
+.faq-hero h1 { margin-bottom: 4px; color: #f9f5f2; font-size: clamp(2.2rem, 6vw, 3rem); }
+.faq-hero p { margin: 0; color: #fff; font-size: 1.1rem; font-weight: 600; }
+
+.faq-body { max-width: 860px; padding-top: 32px; }
+.faq-chips { justify-content: center; }
+.faq-group { margin-top: 40px; }
+
+.faq-list { overflow: hidden; }
+.faq-item + .faq-item { border-top: 1px solid var(--line); }
+.faq-item h3 { margin: 0; font-family: var(--sans); font-size: 1rem; }
+.faq-item button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 20px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: left;
+}
+.faq-item button:hover { background: var(--paper); }
+.faq-item button:focus-visible { outline-offset: -3px; } /* keep the ring inside the card */
+.faq-icon { font-size: 1.5rem; line-height: 1; transition: transform 0.3s; }
+.faq-item.open .faq-icon { transform: rotate(45deg); } /* the + becomes an x */
+
+/* Animating a grid row from 0fr to 1fr opens to the answer's natural height */
+.faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s, visibility 0.3s;
+}
+.faq-answer > div { overflow: hidden; }
+.faq-answer p { margin: 0; padding: 0 20px 18px; overflow-wrap: anywhere; }
+.faq-item.open .faq-answer { grid-template-rows: 1fr; visibility: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-answer, .faq-icon { transition: none; }
+}

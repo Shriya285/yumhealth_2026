@@ -1,74 +1,62 @@
-// About.js
-import { FiUsers } from 'react-icons/fi';
 import React from 'react';
-import aboutImage from '../assets/img/aboutImage.png';
-import aboutImage2 from '../assets/img/aboutImage3.png';
+import { Link } from 'react-router-dom';
+import photo from '../assets/img/projImg2.jpg';
+import recipes from '../data/recipes';
+import profiles from '../data/profiles';
+import './About.css';
 
-import "./About.css";
+const About = () => (
+  <div className='container page'>
+    <section className='about-intro'>
+      <div>
+        <h1 className='page-title'>About YumHealth</h1>
+        <p>
+          YumHealth is a small recipe site with {recipes.length} healthy-leaning recipes. Each one has
+          cook times, servings, dietary tags and estimated nutrition, so you can choose what to cook
+          before you start.
+        </p>
 
-const About = () => {
-  return (
-    <section id="about">
-      <h5>About YumHealth</h5>
-      <h2>Nourishing Lives, One Recipe at a Time</h2>
-      <div className="container about__container">
-        <div className="about__content">
-          <div className="about__cards">
-            <article className="about__card">
-              <h5>Our Story: Where Flavor Meets Nutrition</h5>
-              <p>
-                Our journey began with a shared dream — a dream to make
-                nutritious eating not only accessible but also enjoyable.
-                YumHealth was born out of the desire to inspire and empower
-                individuals like you to embrace a balanced and delicious
-                approach to food.
-              </p>
-            </article>
-            <article className="about__card">
-              <h5>What Drives Us</h5>
-              <p>
-                We're driven by the belief that healthy living doesn't mean
-                compromising on taste. It's about savoring every bite, nurturing
-                your body, and sharing the culinary love. YumHealth is your
-                partner in this adventure.
-              </p>
-            </article>
-            <article className="about__card">
-              <h5>Our Mission:</h5>
-              <p>
-                Our mission is simple yet profound: to unite food lovers and
-                wellness seekers in a space that's as vibrant as your culinary
-                creations. Whether you're a seasoned chef or a novice in the
-                kitchen, YumHealth is your canvas to share, explore, and savor.
-              </p>
-            </article>
-            <article className="about__card">
-              <h5>Join Our Community:</h5>
-              <p>
-                YumHealth isn't just a platform; it's a community of food
-                enthusiasts, nutrition experts, and home cooks who share a
-                common love for great food and better living. Together, we're
-                creating a world where taste and health walk hand in hand. Thank
-                you for being a part of our flavorful journey. Let's cook,
-                learn, and grow together. Welcome to YumHealth.
-              </p>
-            </article>
-          </div>
-          <a href="#contact" className="btn btn-primary">
-            Let's Connect
-          </a>
-        </div>
-        <div className="about__me">
-          <div className="about__me-image">
-            <img src={aboutImage} alt="me" />
-          </div>
-          <div className="about__me-image">
-            <img src={aboutImage2} alt="me" />
-          </div>
-        </div>
+        <h2 className='section-title'>Why I built it</h2>
+        <p>
+          I first made YumHealth as a second-year project to learn React. I later reworked it as a
+          portfolio piece: clearer layouts, working search and filters, and a version that runs
+          without a server.
+        </p>
+        <p>The recipe ratings and nutrition figures are sample data, not measurements or real reviews.</p>
+      </div>
+      <img src={photo} alt='Hands serving noodles from a bowl at a dark wooden table' />
+    </section>
+
+    <section className='about-section'>
+      <h2 className='section-title'>How it works</h2>
+      <div className='about-grid'>
+        <article className='surface'>
+          <h3>React</h3>
+          <p>Each page is a React component, and React Router switches between them without reloading.</p>
+        </article>
+        <article className='surface'>
+          <h3>Recipe data</h3>
+          <p>All recipes live in one JavaScript file inside the app, so there is no server or database to run.</p>
+        </article>
+        <article className='surface'>
+          <h3>Filters</h3>
+          <p>
+            Your choices are kept in the page address, so a filtered list can be bookmarked or
+            shared. <Link to='/recipes'>Try them</Link>.
+          </p>
+        </article>
       </div>
     </section>
-  );
-};
+
+    <section className='about-section about-author surface'>
+      <h2 className='section-title'>Built by Shriya Konduru</h2>
+      <div className='about-links'>
+        {profiles.map(({ label, url }) => (
+          <a key={url} href={url} className='btn-brand' target='_blank' rel='noreferrer'>{label}</a>
+        ))}
+      </div>
+    </section>
+  </div>
+);
 
 export default About;

@@ -3,6 +3,10 @@ import axios from 'axios';
 
 export const AuthContext = createContext();
 
+// The demo has no server, so auth is off unless REACT_APP_AUTH_ENABLED=true is set at build time.
+const AUTH_ENABLED = process.env.REACT_APP_AUTH_ENABLED === 'true';
+const NO_SERVER = "Sign-in is turned off in this demo. You can browse everything without an account.";
+
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -13,7 +17,7 @@ export const AuthProvider = ({ children }) => {
     const checkLoggedIn = async () => {
       try {
         const token = localStorage.getItem('authToken');
-        if (token) {
+        if (AUTH_ENABLED && token) {
           axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
           const res = await axios.get('/api/auth/user');
           setCurrentUser(res.data);
@@ -30,29 +34,41 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
+    if (!AUTH_ENABLED) {
+      setError(NO_SERVER);
+      return false;
+    }
     try {
       setError(null);
       const res = await axios.post('/api/auth/login', { email, password });
+      // Static hosts can answer with a web page instead of an error, so check for a token
+      if (!res.data?.token) throw new Error('No auth server');
       localStorage.setItem('authToken', res.data.token);
       axios.defaults.headers.common['Authorization'] = `Bearer ${res.data.token}`;
       setCurrentUser(res.data.user);
       return true;
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed');
+      setError(err.response?.data?.message || NO_SERVER);
       return false;
     }
   };
 
   const signup = async (name, email, password) => {
+    if (!AUTH_ENABLED) {
+      setError(NO_SERVER);
+      return false;
+    }
     try {
       setError(null);
       const res = await axios.post('/api/auth/signup', { name, email, password });
+      // Static hosts can answer with a web page instead of an error, so check for a token
+      if (!res.data?.token) throw new Error('No auth server');
       localStorage.setItem('authToken', res.data.token);
       axios.defaults.headers.common['Authorization'] = `Bearer ${res.data.token}`;
       setCurrentUser(res.data.user);
       return true;
     } catch (err) {
-      setError(err.response?.data?.message || 'Signup failed');
+      setError(err.response?.data?.message || NO_SERVER);
       return false;
     }
   };
@@ -71,7 +87,8 @@ export const AuthProvider = ({ children }) => {
         error,
         login,
         signup,
-        logout
+        logout,
+        clearError: () => setError(null)
       }}
     >
       {children}

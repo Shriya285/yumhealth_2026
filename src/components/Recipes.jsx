@@ -1,100 +1,106 @@
-import React from 'react'
-import { Link } from 'react-router-dom';
-import './Home.css'
-import projImg1 from '../assets/img/projImg1.jpg'
-import projImg2 from '../assets/img/projImg2.jpg'
-import projImg3 from '../assets/img/projImg3.jpg'
-import projImg4 from '../assets/img/aboutImage5.jpg'
-import projImg5 from '../assets/img/aboutImage6.jpg'
-import projImg6 from '../assets/img/aboutImage7.jpg'
-import choclate from '../assets/img/chocolate.jpg'; // Example image import
-import brownie from '../assets/img/brownie1.jpg';
-import { FaStar } from "react-icons/fa";
-import { FaArrowUpRightFromSquare } from "react-icons/fa6";
+import React from 'react';
+import { useSearchParams } from 'react-router-dom';
+import recipes, { CATEGORIES, TAGS } from '../data/recipes';
+import filterRecipes, { SORTS } from '../data/filterRecipes';
+import RecipeCards from './RecipeCards';
+import './Recipes.css';
 
-
-
-const Data=[
-  {
-    id:1,
-    imgSrc:choclate,
-    RecTitle:'Chocolate Cake',
-    Rating:'4 '
-  },
-  {
-    id:2,
-    imgSrc:brownie,
-    RecTitle:'Brownie',
-    Rating:'4 '
-  },
-  {
-    id:3,
-    imgSrc:projImg3,
-    RecTitle:'Recipe 3',
-    Rating:'4 '
-  },
-  {
-    id:4,
-    imgSrc:projImg4,
-    RecTitle:'Recipe 4',
-    Rating:'4 '
-  },
-  {
-    id:5,
-    imgSrc:projImg5,
-    RecTitle:'Recipe 5',
-    Rating:'4 '
-  },
-  {
-    id:6,
-    imgSrc:projImg6,
-    RecTitle:'Recipe 6',
-    Rating:'4 '
-  },
-]
+const TIMES = [10, 15, 30, 45];
 
 const Recipes = () => {
+  // The URL is the only place the filters are stored, so Back, refresh and sharing all work
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') || '';
+  const category = params.get('category') || '';
+  const tags = params.getAll('tag');
+  const time = params.get('time');
+  const maxTime = time === null ? null : Number(time);
+  const sort = params.get('sort') || 'rating';
+
+  const results = filterRecipes(recipes, { query, category, tags, maxTime, sort });
+  const isFiltered = query || category || tags.length > 0 || time !== null;
+
+  // Copy the current parameters, change one, and write them back
+  const update = (change) => {
+    const next = new URLSearchParams(params);
+    change(next);
+    setParams(next, { replace: true }); // do not add a history entry per keystroke
+  };
+  const set = (name, value) => update((next) => (value ? next.set(name, value) : next.delete(name)));
+  const toggleTag = (tag) =>
+    update((next) => {
+      next.delete('tag');
+      (tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag])
+        .forEach((t) => next.append('tag', t));
+    });
+  const clearAll = () => setParams({}, { replace: true });
+
   return (
-      <section className='home container section'>
-          <div className='secTitle'>
-            {/* <h3 className='title' >
-              Trending
-            </h3> */}
-          </div>
+    <section className='container page'>
+      <h1 className='page-title'>Recipes</h1>
 
-          <div className='secContent grid'>
-            {
-              Data.map(({id,imgSrc,RecTitle,Rating})=>{
-                  return(
-                    <div key={id} className='singleRecipe'>
-                        <div className='imageDiv'>
-                          <img src={imgSrc} alt=""/>
-                        </div>
-                        <div className='cardInfo'>
-                          <h4 className='recTitle'>
-                            {RecTitle}
-                          </h4>
-                          <span className='continent flex'>
-                            <FaStar style={{color:'#333333', marginBottom:'5px'}}/>
-                            <span className="name" style={{color:'#333333',fontWeight:'bold'}}> { Rating }</span>
-                          </span><br/>
-                          {/* Linking to /recipe/:id where :id is the recipe ID */}
-                          <Link to={`/recipe/${id}`}>
-                          <button className="btn flex" style={{ marginTop: '1rem', justifyContent: 'space-between', gap: '.5rem' }}>
-                              <span className='continent-flex'>
-                                <FaArrowUpRightFromSquare />
-                              </span>
-                            </button>
-                          </Link>
-                        </div>
-                    </div>
-                  )
-              })
-            }
-          </div>
+      <div className='filters surface'>
+        <label>
+          <span className='field-label'>Search</span>
+          <input type='search' className='field' value={query} placeholder='Name or ingredient'
+            onChange={(e) => set('q', e.target.value)} />
+        </label>
+        <label>
+          <span className='field-label'>Max cook time</span>
+          <select className='field' value={time ?? ''} onChange={(e) => set('time', e.target.value)}>
+            <option value=''>Any time</option>
+            <option value='0'>No cook</option>
+            {TIMES.map((t) => <option key={t} value={t}>{t} minutes or less</option>)}
+          </select>
+        </label>
+        <label>
+          <span className='field-label'>Sort by</span>
+          <select className='field' value={sort} onChange={(e) => set('sort', e.target.value)}>
+            {Object.entries(SORTS).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </label>
 
-      </section>
-    )
-}
+        <div className='filter-chips'>
+          <span className='field-label'>Category</span>
+          <div className='chip-row'>
+            {['', ...CATEGORIES].map((name) => (
+              <button type='button' className='chip' key={name || 'All'}
+                aria-pressed={category === name} onClick={() => set('category', name)}>
+                {name || 'All'}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className='filter-chips'>
+          <span className='field-label'>Dietary</span>
+          <div className='chip-row'>
+            {TAGS.map((tag) => (
+              <button type='button' className='chip' key={tag}
+                aria-pressed={tags.includes(tag)} onClick={() => toggleTag(tag)}>
+                {tag}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className='results-bar'>
+        {/* aria-live makes screen readers announce the new count */}
+        <p aria-live='polite'>{results.length} {results.length === 1 ? 'recipe' : 'recipes'}</p>
+        {isFiltered && <button type='button' className='chip' onClick={clearAll}>Clear filters</button>}
+      </div>
+
+      {results.length > 0 ? (
+        <RecipeCards recipes={results} />
+      ) : (
+        <div className='empty surface'>
+          <h2 className='section-title'>Nothing on the menu yet</h2>
+          <p>No recipe matches all of those filters. Try a longer cook time or fewer tags.</p>
+          <button type='button' className='btn-brand' onClick={clearAll}>Show all recipes</button>
+        </div>
+      )}
+    </section>
+  );
+};
 
 export default Recipes;

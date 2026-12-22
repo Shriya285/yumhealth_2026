@@ -1,0 +1,14 @@
+.filters { display: grid; gap: 16px; padding: 24px; margin-top: 16px; }
+@media (min-width: 768px) {
+  .filters { grid-template-columns: 2fr 1fr 1fr; }
+  .filter-chips { grid-column: 1 / -1; } /* chips take the full width */
+}
+.results-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 40px;
+  margin: 24px 0 16px;
+}
+.results-bar p { margin: 0; font-weight: 700; }
+.empty { padding: 48px 24px; text-align: center; }
